@@ -228,37 +228,15 @@
         const resultText = document.getElementById('resultText');
         const status = document.getElementById('status');
 
-        // Get backend URL from environment or use default
-        const BACKEND_URL = 'http://localhost:5000';
-        // Change to your deployed backend URL when ready
-        // const BACKEND_URL = 'https://your-backend.render.com';
+        // Use Netlify serverless function endpoint
+        const API_URL = '/api/predict';
 
-        // Check server connection on page load
-        window.addEventListener('load', checkServerConnection);
-
-        // Check server connection every 5 seconds
-        setInterval(checkServerConnection, 5000);
-
-        async function checkServerConnection() {
-            try {
-                const response = await fetch(BACKEND_URL + '/', {
-                    method: 'GET',
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                });
-
-                if (response.ok) {
-                    status.textContent = 'Connected to server';
-                    status.className = 'status connected';
-                    submitBtn.disabled = false;
-                }
-            } catch (error) {
-                status.textContent = 'Server offline - Using localhost backend';
-                status.className = 'status disconnected';
-                submitBtn.disabled = true;
-            }
-        }
+        // Set initial status
+        window.addEventListener('load', () => {
+            status.textContent = 'Ready to analyze';
+            status.className = 'status connected';
+            submitBtn.disabled = false;
+        });
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -278,7 +256,7 @@
             submitBtn.disabled = true;
 
             try {
-                const response = await fetch(BACKEND_URL + '/predict', {
+                const response = await fetch(API_URL, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -298,7 +276,7 @@
 
             } catch (error) {
                 console.error('Error:', error);
-                showResult(`Error: ${error.message}. Make sure the Flask server is running.`, false);
+                showResult(`Error: ${error.message}`, false);
             } finally {
                 loading.style.display = 'none';
                 submitBtn.disabled = false;
